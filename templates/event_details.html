@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="event-details-container">
+    <div class="event-header-full">
+        <h1 class="event-title-full">{{ event.title }}</h1>
+        <div class="event-meta">
+            <span class="meta-item"><i class="ph ph-calendar-blank"></i> {{ event.date.strftime('%A, %B %d, %Y') }}</span>
+            <span class="meta-item"><i class="ph ph-clock"></i> {{ event.date.strftime('%I:%M %p') }}</span>
+            <span class="meta-item"><i class="ph ph-map-pin"></i> {{ event.location }}</span>
+            <span class="meta-item"><i class="ph ph-users"></i> {{ event.attendees.count() }} / {{ event.capacity }} Attendees</span>
+        </div>
+    </div>
+    
+    <div class="event-body-full">
+        <h3 class="section-title">About this event</h3>
+        <p class="event-description-full">{{ event.description }}</p>
+        
+        <div class="event-organizer">
+            <h4>Organizer</h4>
+            <div class="organizer-info">
+                <div class="user-avatar-sm"><i class="ph ph-user"></i></div>
+                <span>{{ event.creator.username }} ({{ event.creator.role }})</span>
+            </div>
+        </div>
+        
+        <div class="event-actions-full">
+            {% if not current_user.is_authenticated %}
+                <div class="alert alert-info">
+                    You must <a href="{{ url_for('login') }}">log in</a> or <a href="{{ url_for('register') }}">register</a> to secure a spot for this event.
+                </div>
+            {% elif current_user.role == 'admin' %}
+                <div class="alert alert-warning">
+                    Admins cannot register for events. Use the dashboard to manage your events.
+                </div>
+            {% else %}
+                {% if registration %}
+                    <div class="registered-state">
+                        <div class="alert alert-success">
+                            <i class="ph ph-check-circle"></i> You are successfully registered for this event!
+                        </div>
+                        <form method="POST" action="{{ url_for('event_cancel', id=event.id) }}">
+                            <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to cancel your registration?');">Cancel Registration</button>
+                        </form>
+                    </div>
+                {% else %}
+                    {% if event.attendees.count() >= event.capacity %}
+                        <div class="alert alert-danger">
+                            <i class="ph ph-warning-circle"></i> This event is currently at full capacity.
+                        </div>
+                        <button class="btn btn-secondary" disabled>Fully Booked</button>
+                    {% else %}
+                        <form method="POST" action="{{ url_for('event_register', id=event.id) }}">
+                            <button type="submit" class="btn btn-primary btn-lg">Register Now</button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+            {% endif %}
+            <a href="{{ url_for('index') }}" class="btn btn-outline" style="margin-top: 1rem; display: inline-block;">Back to Events</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

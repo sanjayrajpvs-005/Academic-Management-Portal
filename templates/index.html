@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="hero-content">
+        <h1>Welcome to AcademiaEvents</h1>
+        <p>Discover, register, and manage academic and campus events seamlessly. Elevate your learning experience.</p>
+        <div class="hero-buttons">
+            <a href="#events" class="btn btn-primary btn-lg">Explore Events</a>
+            {% if not current_user.is_authenticated %}
+                <a href="{{ url_for('register') }}" class="btn btn-outline btn-lg">Join Now</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section id="events" class="events-section">
+    <h2 class="section-title">Upcoming Events</h2>
+    
+    <div class="events-grid">
+        {% for event in events %}
+            <div class="event-card">
+                <div class="event-card-header">
+                    <span class="event-date">
+                        <i class="ph ph-calendar-blank"></i>
+                        {{ event.date.strftime('%B %d, %Y') }}
+                    </span>
+                    <span class="event-time">
+                        <i class="ph ph-clock"></i>
+                        {{ event.date.strftime('%I:%M %p') }}
+                    </span>
+                </div>
+                <div class="event-card-body">
+                    <h3>{{ event.title }}</h3>
+                    <p class="event-location"><i class="ph ph-map-pin"></i> {{ event.location }}</p>
+                    <p class="event-desc">{{ event.description[:100] }}...</p>
+                </div>
+                <div class="event-card-footer">
+                    <div class="event-capacity">
+                        <i class="ph ph-users"></i>
+                        {{ event.attendees.count() }} / {{ event.capacity }}
+                    </div>
+                    <a href="{{ url_for('event_details', id=event.id) }}" class="btn btn-primary btn-sm">View Details</a>
+                </div>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="ph ph-calendar-x"></i>
+                <p>No upcoming events available at the moment.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
